@@ -8,6 +8,7 @@
 - Reference row (optimization tracks): none
 - Best-use tracks: modal
 - Team lead: @HassamGani
+- Team: @HassamGani, @naowalrahman
 - Branch of the public fork that holds the final code: scaler-1
 
 ## What changed and why
@@ -49,3 +50,4 @@ The internal comparison uses one sampling seed (42); the eval command runs seeds
 ## Acknowledgment
 
 - Rules read and accepted by: @HassamGani, 2026-12-13
+- Rules read and accepted by: @naowalrahman, 2026-12-13
