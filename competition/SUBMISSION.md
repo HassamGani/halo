@@ -1,45 +1,51 @@
 # Submission
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
-
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: ft-inkling
+- Model: thinkingmachines/Inkling-2-Mini
+- Category (optimization tracks): none
+- Reference row (optimization tracks): none
+- Best-use tracks: modal
+- Team lead: @HassamGani
+- Branch of the public fork that holds the final code: scaler-1
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Scaler 1 is an attention-only LoRA (rank 32, alpha 64) for Inkling-2-Mini, trained with Halo's SFT trainer to solve WeightSpaceGym tasks: the model inspects weight files, writes Python in a sandbox and submits an edited network. The base model often knows the method but does not reach a valid submission within five turns. Training on 197 of its own verified episodes teaches it to finish, and 156 verified GPT-5.4 episodes cover dynamics control and gauge forensics, where the base model produced almost no successful episodes of its own. The recipe is `competition/wsp/scaler1_sft.yaml`, the data builder `competition/wsp/data/build_scaler1_dataset.py`, and the data is `WeightLabs/Scaler-1-Training-Episodes`.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Mean Weight-Space Score on 252 held-out WeightSpaceGym tasks (seeds 6000-6011, 7 families, 3 difficulties) rises from 0.4427 to 0.6023 at 5 turns, temperature 0.2, 8192 context, `reasoning_effort=none`, sampling seed 42, 1 repeat, with Halo's `inkling2_relative_flex` attention on all 24 layers.
+
+- Solve rate (WSS >= 0.85): 0.4444 to 0.5992
+- Solve rate within 3 turns: 0.0079 to 0.1151
+- Scaler 0, our earlier on-policy adapter, mean WSS: 0.4427 to 0.5711
+- blind_trojan_sanitize: 0.6615 to 0.8831
+- closed_form_edit: 0.5767 to 0.6606
+- compile_and_prove: 0.7222 to 0.8805
+- dynamics_control: 0.2778 to 0.1944
+- gauge_forensics: 0.1389 to 0.3889
+- stitch_and_compress: 0.4444 to 0.5977
+- transformer_lora_edit: 0.2778 to 0.6111
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+bash competition/wsp/reproduce_scaler1.sh
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+One RTX 6000 PRO. The script checks the dataset hash and chat template before training. Score base and adapter with `bash competition/wsp/judge/evaluate.sh --out-dir halo-judge-t5`.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+- [thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini)
+- [whitecircle/halo](https://github.com/whitecircle/halo)
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+The internal comparison uses one sampling seed (42); the eval command runs seeds 42, 43 and 44.
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @HassamGani, 2026-12-13
