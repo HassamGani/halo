@@ -56,7 +56,7 @@ partner:
   url: "https://huggingface.co/spaces/WeightLabs/Scaler-1"
   video: ""
 
-final_review: false
+final_review: true
 trajectories: []
 builds_on: ["thinkingmachines/Inkling-2-Mini", "whitecircle/halo"]
 writeup: "https://huggingface.co/spaces/WeightLabs/Scaler-1"
